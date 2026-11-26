@@ -24,6 +24,64 @@ const FIELDS: { key: Field; label: string; type?: string; auto: string; full?: b
   { key: "pincode", label: "Pincode", auto: "postal-code", test: (v) => (/^[1-9]\d{5}$/.test(v) ? null : "Enter a 6-digit pincode.") },
 ];
 
+type Placed = { code: string; token: string; payment: string };
+
+type RazorpayResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
+type RazorpayInstance = { open: () => void; on: (event: string, cb: (r: { error?: { description?: string } }) => void) => void };
+declare global {
+  interface Window { Razorpay?: new (options: Record<string, unknown>) => RazorpayInstance }
+}
+
+let checkoutScript: Promise<void> | null = null;
+function loadCheckout() {
+  checkoutScript ??= new Promise<void>((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.onload = () => resolve();
+    s.onerror = () => { checkoutScript = null; reject(new Error("Couldn't load the payment window. Check your connection and try again.")); };
+    document.body.appendChild(s);
+  });
+  return checkoutScript;
+}
+
+/** Open Razorpay Checkout for a placed order; resolves once the server has verified the payment. */
+async function payOnline(o: Placed, method: "upi" | "card") {
+  const [res] = await Promise.all([
+    fetch("/api/pay/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: o.code, token: o.token }) }),
+    loadCheckout(),
+  ]);
+  const start = (await res.json().catch(() => ({}))) as { error?: string; keyId: string; orderId: string; amount: number; currency: string; prefill: Record<string, string> };
+  if (!res.ok) throw new Error(start.error ?? "Couldn't start the payment. Please try again.");
+  if (!window.Razorpay) throw new Error("Couldn't load the payment window. Please try again.");
+
+  const paid = await new Promise<RazorpayResponse>((resolve, reject) => {
+    const rzp = new window.Razorpay!({
+      key: start.keyId,
+      order_id: start.orderId,
+      amount: start.amount,
+      currency: start.currency,
+      name: "Airawat Handicraft",
+      description: `Order ${o.code}`,
+      prefill: { ...start.prefill, method },
+      notes: { order_code: o.code },
+      theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--color-accent").trim() || undefined },
+      handler: resolve,
+      modal: { ondismiss: () => reject(new Error(`Payment not completed. Your order ${o.code} is saved: press Pay to try again, or choose Pay on delivery.`)) },
+    });
+    rzp.open();
+  });
+
+  const v = await fetch("/api/pay/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ code: o.code, token: o.token, ...paid }),
+  });
+  if (!v.ok) {
+    const { error } = (await v.json().catch(() => ({}))) as { error?: string };
+    throw new Error(error ?? `We couldn't confirm your payment. If money was taken, contact us with order ${o.code}.`);
+  }
+}
+
 function Checkout() {
   const router = useRouter();
   const sp = useSearchParams();
@@ -35,6 +93,7 @@ function Checkout() {
   const [payment, setPayment] = useState("upi");
   const [placing, setPlacing] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [unpaid, setUnpaid] = useState<Placed | null>(null);
   const { user } = useAuth();
   // Prefill from the signed-in account, once.
   useEffect(() => {
@@ -67,23 +126,37 @@ function Checkout() {
     if (first) { document.getElementById(`f-${first.key}`)?.focus(); return; }
     setPlacing(true);
     setServerError("");
-    // The database re-prices every line; the browser's prices are display only.
-    // Payment is still simulated: the order is created as "pending".
-    const { data, error } = await browserClient().rpc("place_order", {
-      p_lines: cart.map((l) => ({ slug: l.slug, variant: l.variant, size: l.size, qty: l.qty, warranty: l.warranty })),
-      p_customer: { ...form, phone: form.phone.trim(), pincode: form.pincode.trim() },
-      p_payment: payment,
-      p_coupon: check.valid ? couponCode : null,
-    });
-    if (error || !data) {
-      setPlacing(false);
-      setServerError(error?.message ?? "Something went wrong placing your order. Please try again.");
-      return;
+    // Retrying a cancelled online payment reuses the order already placed instead of making another.
+    let placed = unpaid && unpaid.payment === payment ? unpaid : null;
+    if (!placed) {
+      // The database re-prices every line; the browser's prices are display only.
+      const { data, error } = await browserClient().rpc("place_order", {
+        p_lines: cart.map((l) => ({ slug: l.slug, variant: l.variant, size: l.size, qty: l.qty, warranty: l.warranty })),
+        p_customer: { ...form, phone: form.phone.trim(), pincode: form.pincode.trim() },
+        p_payment: payment,
+        p_coupon: check.valid ? couponCode : null,
+      });
+      if (error || !data) {
+        setPlacing(false);
+        setServerError(error?.message ?? "Something went wrong placing your order. Please try again.");
+        return;
+      }
+      const { code, token } = data as { code: string; token: string };
+      saveOrderToken(code, token);
+      placed = { code, token, payment };
     }
-    const { code, token } = data as { code: string; token: string };
-    saveOrderToken(code, token);
-    clearCart();
-    router.push(`/order/${code}`);
+    const order: Placed = placed;
+    const done = () => { clearCart(); router.push(`/order/${order.code}`); };
+    if (payment === "cod") return done();
+
+    try {
+      await payOnline(order, payment as "upi" | "card");
+      done();
+    } catch (err) {
+      setUnpaid(order);
+      setPlacing(false);
+      setServerError((err as Error).message);
+    }
   };
 
   return (
@@ -145,7 +218,7 @@ function Checkout() {
                 </label>
               ))}
             </div>
-            <p className="mt-4 text-xs text-muted">Demo store: no money is taken. Your order and address are saved to our database so we can deliver it.</p>
+            <p className="mt-4 text-xs text-muted">{payment === "cod" ? "Pay when your order arrives." : "You'll pay securely through Razorpay in the next step."}</p>
           </fieldset>
         </div>
 
@@ -161,7 +234,7 @@ function Checkout() {
           </ul>
           <Summary s={s}>
             <button disabled={placing} className="mt-4 h-12 w-full rounded-full bg-accent font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-60">
-              {placing ? "Placing order…" : `Place order · ${formatINR(s.total)}`}
+              {placing ? (payment === "cod" ? "Placing order…" : "Opening payment…") : `${payment === "cod" ? "Place order" : "Pay"} · ${formatINR(s.total)}`}
             </button>
             {serverError && <p role="alert" className="mt-3 text-sm text-danger">{serverError}</p>}
           </Summary>

@@ -9,6 +9,7 @@
     "binding": "ASSETS"
   },
   "vars": {
+    "RAZORPAY_KEY_ID": "rzp_live_U4plL6b64BzLLd",
     "SHIPROCKET_PICKUP_LOCATION": "work",
     "SHIPROCKET_EMAIL": "workblinksai@gmail.com"
   },
