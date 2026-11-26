@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "airawat",
+  // Airawat565@gmail.com's Cloudflare account. Deploys to any other account are refused.
+  "account_id": "3c0a66eab14ceeedadb5fd978d169d4c",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
