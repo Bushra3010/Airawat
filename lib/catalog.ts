@@ -28,6 +28,12 @@ export type Product = {
   summary: string;
 };
 
+export type CategoryStyle = "antique" | "modern";
+export const CATEGORY_STYLES: { key: CategoryStyle; label: string }[] = [
+  { key: "antique", label: "Antique" },
+  { key: "modern", label: "Modern" },
+];
+
 export type Category = {
   slug: string;
   name: string;
@@ -35,6 +41,8 @@ export type Category = {
   blurb: string;
   image: string;
   subs: string[];
+  /** Which half of "Shop by category" it sits in. */
+  style: CategoryStyle;
 };
 
 export const img = (src: string, w = 800) => `${src}?w=${w}&q=75&auto=format&fit=crop`;

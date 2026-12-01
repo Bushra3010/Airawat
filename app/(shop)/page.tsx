@@ -1,7 +1,7 @@
 import Link from "@/components/AppLink";
 import { ArrowRight, Hammer, MapPin, MessageCircle, Phone, Ruler } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
-import { discount, img } from "@/lib/catalog";
+import { CATEGORY_STYLES, discount, img } from "@/lib/catalog";
 import { IMG, rooms } from "@/lib/content";
 import { allProductSlugs, bestSellers, getCategories, productsBySlugs } from "@/lib/db";
 import RoomCards from "@/components/RoomCards";
@@ -65,19 +65,33 @@ export default async function Home() {
         <div className="mb-6 flex items-end justify-between">
           <h2 id="cat-h" className="font-display text-2xl md:text-3xl">Shop by category</h2>
         </div>
-        <ul className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-7 md:px-0">
-          {categories.map((c) => (
-            <li key={c.slug} className="shrink-0">
-              <Link href={`/c/${c.slug}`} className="group flex w-24 flex-col items-center gap-3 text-center md:w-auto">
-                <span className="block aspect-square w-24 overflow-hidden rounded-full border-4 border-surface bg-surface-alt shadow-card md:w-full">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={img(c.image, 300)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                </span>
-                <span className="text-sm font-medium group-hover:text-accent">{c.name}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-10">
+          {CATEGORY_STYLES.map(({ key, label }) => {
+            const group = categories.filter((c) => c.style === key);
+            if (!group.length) return null;
+            return (
+              <div key={key} role="group" aria-labelledby={`cat-${key}`}>
+                <div className="mb-4 flex items-center gap-4">
+                  <h3 id={`cat-${key}`} className="text-xs font-semibold uppercase tracking-[0.2em] text-brass">{label}</h3>
+                  <span className="h-px flex-1 bg-border" aria-hidden="true" />
+                </div>
+                <ul className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-7 md:px-0">
+                  {group.map((c) => (
+                    <li key={c.slug} className="shrink-0">
+                      <Link href={`/c/${c.slug}`} className="group flex w-24 flex-col items-center gap-3 text-center md:w-auto">
+                        <span className="block aspect-square w-24 overflow-hidden rounded-full border-4 border-surface bg-surface-alt shadow-card md:w-full">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={img(c.image, 300)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                        </span>
+                        <span className="text-sm font-medium group-hover:text-accent">{c.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       {/* Promises */}

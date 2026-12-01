@@ -30,11 +30,11 @@ function must<T>(res: { data: T | null; error: { message: string } | null }): T 
 }
 
 export async function getCategories(): Promise<Category[]> {
-  return must(await supabase.from("categories").select("slug, name, room, blurb, image, subs").order("position"));
+  return must(await supabase.from("categories").select("slug, name, room, blurb, image, subs, style").order("position"));
 }
 
 export async function getCategory(slug: string): Promise<Category | null> {
-  return must(await supabase.from("categories").select("slug, name, room, blurb, image, subs").eq("slug", slug).maybeSingle());
+  return must(await supabase.from("categories").select("slug, name, room, blurb, image, subs, style").eq("slug", slug).maybeSingle());
 }
 
 export async function productsIn(category: string): Promise<Product[]> {

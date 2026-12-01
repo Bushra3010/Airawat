@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ImagePlus, Plus, Trash2 } from "lucide-react";
-import { img } from "@/lib/catalog";
+import { CATEGORY_STYLES, img, type CategoryStyle } from "@/lib/catalog";
 import { friendlyError, refreshSite, slugify, uploadImage } from "@/lib/admin";
 import { browserClient } from "@/lib/supabase-browser";
 import { Button, Card, Field, Notice, PageHeader, Skeleton, inputCls } from "@/components/admin/ui";
 
-type Cat = { slug: string; name: string; room: string; blurb: string; image: string; subs: string[]; position: number; isNew?: boolean };
+type Cat = { slug: string; name: string; room: string; blurb: string; image: string; subs: string[]; style: CategoryStyle; position: number; isNew?: boolean };
 
 function CategoryCard({ c, onSaved, onDeleted }: { c: Cat; onSaved: (c: Cat) => void; onDeleted: (slug: string) => void }) {
   const [f, setF] = useState({ ...c, subsText: c.subs.join(", ") });
@@ -22,7 +22,7 @@ function CategoryCard({ c, onSaved, onDeleted }: { c: Cat; onSaved: (c: Cat) => 
     const row = {
       slug: c.isNew ? slugify(f.name) : c.slug,
       name: f.name.trim(), room: f.room.trim() || "Living", blurb: f.blurb.trim(), image: f.image,
-      subs: f.subsText.split(",").map((s) => s.trim()).filter(Boolean), position: f.position,
+      subs: f.subsText.split(",").map((s) => s.trim()).filter(Boolean), style: f.style, position: f.position,
     };
     const sb = browserClient();
     const { error } = c.isNew ? await sb.from("categories").insert(row) : await sb.from("categories").update(row).eq("slug", c.slug);
@@ -67,6 +67,11 @@ function CategoryCard({ c, onSaved, onDeleted }: { c: Cat; onSaved: (c: Cat) => 
           <Field label="Room" hint="Shown in the breadcrumb, e.g. Living, Bedroom"><input value={f.room} onChange={(e) => setF({ ...f, room: e.target.value })} className={inputCls} /></Field>
           <Field label="Short description" className="sm:col-span-2"><input value={f.blurb} onChange={(e) => setF({ ...f, blurb: e.target.value })} className={inputCls} /></Field>
           <Field label="Sub-categories" hint="Comma separated. These become the filter chips." className="sm:col-span-2"><input value={f.subsText} onChange={(e) => setF({ ...f, subsText: e.target.value })} className={inputCls} /></Field>
+          <Field label="Style" hint="Which half of “Shop by category” on the home page.">
+            <select value={f.style} onChange={(e) => setF({ ...f, style: e.target.value as CategoryStyle })} className={inputCls}>
+              {CATEGORY_STYLES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+            </select>
+          </Field>
           <Field label="Menu order" hint="Lower numbers appear first."><input type="number" value={f.position} onChange={(e) => setF({ ...f, position: Number(e.target.value) })} className={inputCls} /></Field>
           <div className="flex items-end gap-2">
             <Button onClick={save} disabled={busy} className="flex-1">{busy ? "Saving…" : c.isNew ? "Create" : "Save"}</Button>
@@ -84,11 +89,11 @@ export default function CategoriesPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    browserClient().from("categories").select("slug, name, room, blurb, image, subs, position").order("position")
+    browserClient().from("categories").select("slug, name, room, blurb, image, subs, style, position").order("position")
       .then(({ data, error }) => (error ? setError(error.message) : setCats(data as Cat[])));
   }, []);
 
-  const add = () => setCats((c) => [...(c ?? []), { slug: `new-${Date.now()}`, name: "", room: "", blurb: "", image: "", subs: [], position: (c?.length ?? 0), isNew: true }]);
+  const add = () => setCats((c) => [...(c ?? []), { slug: `new-${Date.now()}`, name: "", room: "", blurb: "", image: "", subs: [], style: "modern", position: (c?.length ?? 0), isNew: true }]);
 
   return (
     <>
