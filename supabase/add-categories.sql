@@ -34,12 +34,12 @@ with g(cat, noun, gi, sub, ids) as (values
   from g, unnest(string_to_array(ids, ' ')) with ordinality as t(tok, o)
 )
 insert into public.products (slug, category_slug, name, sub, material, finish, colour, design,
-  price_paise, mrp_paise, images, dims, summary, position, active)
+  price_paise, mrp_paise, images, dims, summary, position, price_on_request, active)
 select cat || '-design-' || lpad(n::text, 2, '0'), cat, noun || ' Design ' || lpad(n::text, 2, '0'), sub,
-  'Solid Wood', 'Natural', 'Brown', 'Classic', 100, 100,
+  'Solid Wood', 'Natural', 'Brown', 'Classic', null, null,
   array(select '/catalog/' || cat || '/1000' || lpad(x, 6, '0') || '.jpg' from unnest(photo_ids) x), '',
   'Draft from the workshop photo library. Set the price, name and details in Admin → Products, then tick “Show in shop”.',
-  n - 1, false
+  n - 1, true, false
 from items
 on conflict (slug) do nothing;
 

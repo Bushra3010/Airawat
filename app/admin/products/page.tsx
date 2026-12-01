@@ -9,7 +9,7 @@ import { rupees } from "@/lib/admin";
 import { browserClient } from "@/lib/supabase-browser";
 import { Badge, ButtonLink, Notice, PageHeader, Skeleton, inputCls } from "@/components/admin/ui";
 
-type Row = { id: string; slug: string; name: string; category_slug: string; price_paise: number; mrp_paise: number; images: string[]; active: boolean; deal: boolean; updated_at: string };
+type Row = { id: string; slug: string; name: string; category_slug: string; price_paise: number | null; mrp_paise: number | null; images: string[]; active: boolean; deal: boolean; updated_at: string };
 
 function Products() {
   const router = useRouter();
@@ -83,8 +83,8 @@ function Products() {
                     </Link>
                   </td>
                   <td className="px-4 py-2.5 text-muted">{catName[r.category_slug] ?? r.category_slug}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums">{formatINR(rupees(r.price_paise))}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-muted">{formatINR(rupees(r.mrp_paise))}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{r.price_paise ? formatINR(rupees(r.price_paise)) : <span className="text-muted">Not set</span>}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-muted">{r.mrp_paise ? formatINR(rupees(r.mrp_paise)) : "—"}</td>
                   <td className="space-x-1 px-4 py-2.5">{r.active ? <Badge tone="good">In shop</Badge> : <Badge>Hidden</Badge>}{r.deal && <Badge tone="warn">Deal</Badge>}</td>
                 </tr>
               ))}

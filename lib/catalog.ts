@@ -47,7 +47,7 @@ export type Category = {
 
 export const img = (src: string, w = 800) => `${src}?w=${w}&q=75&auto=format&fit=crop`;
 
-export const discount = (price: number, mrp: number) => Math.round((1 - price / mrp) * 100);
+export const discount = (price: number, mrp: number) => (price > 0 && mrp > price ? Math.round((1 - price / mrp) * 100) : 0);
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 export const formatINR = (n: number) => inr.format(n);

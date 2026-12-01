@@ -56,7 +56,7 @@ export default function ProductEditor({ params }: { params: Promise<{ id: string
         setF({
           id: data.id, name: data.name, slug: data.slug, category_slug: data.category_slug, sub: data.sub,
           material: data.material, finish: data.finish, colour: data.colour, design: data.design,
-          price: rupees(data.price_paise), mrp: rupees(data.mrp_paise), price_on_request: data.price_on_request, ships_fast: data.ships_fast, deal: data.deal, active: data.active,
+          price: data.price_paise ? rupees(data.price_paise) : 0, mrp: data.mrp_paise ? rupees(data.mrp_paise) : 0, price_on_request: data.price_on_request, ships_fast: data.ships_fast, deal: data.deal, active: data.active,
           images: data.images, dims: data.dims, summary: data.summary,
           variants: [...data.product_variants].sort(byPos).map((v: { group_name: string; name: string; swatch: string; delta_paise: number }) => ({ group_name: v.group_name, name: v.name, swatch: v.swatch, delta: rupees(v.delta_paise) })),
           sizes: [...data.product_sizes].sort(byPos).map((s: { name: string; delta_paise: number }) => ({ name: s.name, delta: rupees(s.delta_paise) })),
@@ -74,14 +74,16 @@ export default function ProductEditor({ params }: { params: Promise<{ id: string
     if (f.name.trim().length < 3) return "Give the product a name.";
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.slug)) return "The web address may use only lowercase letters, numbers and dashes.";
     if (!f.category_slug) return "Choose a category.";
-    if (!(f.price > 0)) return "Enter a price above ₹0.";
-    if (f.mrp < f.price) return "MRP must be the same as or higher than the price.";
+    // Price on request products may be saved with no price; everything else needs one to be sold.
+    if (!f.price_on_request && !(f.price > 0)) return "Enter a price above ₹0, or tick “Price on request”.";
+    if (f.price > 0 && f.mrp < f.price) return "MRP must be the same as or higher than the price.";
+    if (!(f.price > 0) && f.mrp > 0) return "Enter the price too, or leave MRP empty.";
     if (!f.images.length) return "Add at least one photo.";
     if (!f.variants.length || f.variants.some((v) => !v.name.trim() || !v.group_name.trim())) return "Every option needs a group and a name.";
     if (new Set(f.variants.map((v) => v.name.trim())).size !== f.variants.length) return "Option names must be different from each other.";
     if (!f.sizes.length || f.sizes.some((s) => !s.name.trim())) return "Every size needs a name.";
     if (new Set(f.sizes.map((s) => s.name.trim())).size !== f.sizes.length) return "Size names must be different from each other.";
-    if (f.variants.some((v) => f.price + v.delta <= 0) || f.sizes.some((s) => f.price + s.delta <= 0)) return "An option or size makes the price ₹0 or less.";
+    if (f.price > 0 && (f.variants.some((v) => f.price + v.delta <= 0) || f.sizes.some((s) => f.price + s.delta <= 0))) return "An option or size makes the price ₹0 or less.";
     const box = [f.pkg.l, f.pkg.b, f.pkg.h, f.pkg.w];
     if (box.some((n) => n < 0) || (box.some((n) => n > 0) && box.some((n) => !(n > 0)))) return "Fill in all four shipping box values, or leave them all empty.";
     return null;
@@ -96,7 +98,7 @@ export default function ProductEditor({ params }: { params: Promise<{ id: string
       p: {
         id: f.id, slug: f.slug, category_slug: f.category_slug, name: f.name.trim(), sub: f.sub.trim() || (subs[0] ?? ""),
         material: f.material.trim(), finish: f.finish.trim(), colour: f.colour.trim(), design: f.design.trim(),
-        price_paise: paise(f.price), mrp_paise: paise(f.mrp), ships_fast: f.ships_fast, deal: f.deal, active: f.active,
+        price_paise: f.price > 0 ? paise(f.price) : null, mrp_paise: f.mrp > 0 ? paise(f.mrp) : null, ships_fast: f.ships_fast, deal: f.deal, active: f.active,
         images: f.images, dims: f.dims.trim(), summary: f.summary.trim(),
         variants: f.variants.map((v) => ({ group_name: v.group_name.trim(), name: v.name.trim(), swatch: v.swatch, delta_paise: paise(v.delta) })),
         sizes: f.sizes.map((s) => ({ name: s.name.trim(), delta_paise: paise(s.delta) })),
@@ -259,6 +261,9 @@ export default function ProductEditor({ params }: { params: Promise<{ id: string
               <Field label="Price ₹"><input type="number" min={0} value={f.price || ""} onChange={(e) => set("price", Number(e.target.value))} className={inputCls} /></Field>
               <Field label="MRP ₹"><input type="number" min={0} value={f.mrp || ""} onChange={(e) => set("mrp", Number(e.target.value))} className={inputCls} /></Field>
             </div>
+            {f.price_on_request && !(f.price > 0) && (
+              <p className="mt-2 text-xs text-muted">No price yet: the shop shows “Price on request”. Enter the price and MRP, then untick “Price on request” below to sell it online.</p>
+            )}
             {f.price > 0 && f.mrp >= f.price && (
               <p className="mt-2 text-xs text-muted">Shows as {formatINR(f.price)} <s>{formatINR(f.mrp)}</s> · {Math.round((1 - f.price / f.mrp) * 100)}% off</p>
             )}
