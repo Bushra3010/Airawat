@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { formatINR, img } from "@/lib/catalog";
+import { formatINR } from "@/lib/catalog";
 import { getCategories, getCategory, productsIn } from "@/lib/db";
-import { Breadcrumb } from "@/components/ui";
+import { Breadcrumb, FitImage } from "@/components/ui";
 import Listing from "@/components/Listing";
 
 export const revalidate = false; // built once per deploy; admin edits trigger a rebuild (see /api/revalidate)
@@ -26,14 +26,16 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
     <div className="wrap">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: c.room }, { label: c.name }]} />
 
-      <section className="relative mb-8 overflow-hidden rounded-lg">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img(c.image, 1600)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-black/10" />
-        <div className="relative px-6 py-12 text-white md:px-12 md:py-16">
+      {/* Photos come in every ratio (square workshop shots, wide room shots), so the photo is shown whole
+          over a blurred copy of itself instead of being cropped to fill a wide banner. */}
+      <section className="mb-8 grid overflow-hidden rounded-lg bg-accent md:grid-cols-[1fr_1.1fr]">
+        <div className="order-2 flex flex-col justify-center px-6 py-8 text-on-accent md:order-1 md:px-12 md:py-12">
           <h1 className="font-display text-4xl md:text-5xl">{c.name}</h1>
           <p className="mt-3 max-w-md text-sm text-white/85">{c.blurb}</p>
           <p className="mt-4 text-xs uppercase tracking-wider text-[#e9d3a6]">{items.length} designs</p>
+        </div>
+        <div className="relative order-1 h-56 overflow-hidden bg-surface-alt sm:h-72 md:order-2 md:h-80">
+          <FitImage src={c.image} alt={c.name} width={1200} priority className="h-full w-full" />
         </div>
       </section>
 

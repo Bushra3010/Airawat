@@ -24,6 +24,24 @@ export function Stars({ value, count, size = 14 }: { value: number; count?: numb
   );
 }
 
+/**
+ * Shows a photo whole, whatever its ratio, over a blurred copy of itself that fills the box.
+ * Our photos range from square workshop shots with measurements to wide room shots, so cropping
+ * them to one shape cuts off chairs and dimension labels.
+ */
+export function FitImage({ src, alt, width, className = "", imgClassName = "", loading, priority }: {
+  src: string; alt: string; width: number; className?: string; imgClassName?: string; loading?: "lazy" | "eager"; priority?: boolean;
+}) {
+  return (
+    <span className={`relative block overflow-hidden bg-surface-alt ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={img(src, 200)} alt="" aria-hidden="true" loading={loading} className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={img(src, width)} alt={alt} loading={loading} fetchPriority={priority ? "high" : "auto"} className={`relative h-full w-full object-contain ${imgClassName}`} />
+    </span>
+  );
+}
+
 export function Price({ price, mrp, large = false }: { price: number; mrp: number; large?: boolean }) {
   return (
     <div className={`flex flex-wrap items-baseline gap-x-2 ${large ? "text-base" : "text-sm"}`}>
@@ -42,8 +60,7 @@ export function ProductCard({ p }: { p: Product }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-surface transition-shadow hover:shadow-card">
       <Link href={`/p/${p.slug}`} className="relative block aspect-[4/3] overflow-hidden bg-surface-alt">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img(p.images[0], 600)} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        <FitImage src={p.images[0]} alt={p.name} width={600} loading="lazy" className="h-full w-full" imgClassName="transition-transform duration-500 group-hover:scale-105" />
         {p.deal && <span className="absolute left-3 top-3 rounded-sm bg-sale px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">Deal of the week</span>}
       </Link>
       <button

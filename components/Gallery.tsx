@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { img } from "@/lib/catalog";
+import { FitImage } from "@/components/ui";
 
 export default function Gallery({ images, name }: { images: string[]; name: string }) {
   const [i, setI] = useState(0);
@@ -20,8 +21,7 @@ export default function Gallery({ images, name }: { images: string[]; name: stri
         ))}
       </ul>
       <div className="relative aspect-[4/3] flex-1 overflow-hidden rounded-lg bg-surface-alt">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img(images[i], 1400)} alt={`${name}, view ${i + 1}`} className="h-full w-full object-cover" />
+        <FitImage src={images[i]} alt={`${name}, view ${i + 1}`} width={1400} priority className="h-full w-full" />
         {images.length > 1 && (
           <>
             <button onClick={() => go(-1)} aria-label="Previous image" className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow-card"><ChevronLeft size={18} /></button>
