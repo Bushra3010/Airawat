@@ -57,7 +57,7 @@ export function ProductCard({ p }: { p: Product }) {
       <div className="flex flex-1 flex-col gap-2 p-4">
         <Link href={`/p/${p.slug}`} className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 hover:text-accent">{p.name}</Link>
         <div className="flex items-center justify-between">
-          <Stars value={p.rating} count={p.ratingCount} size={12} />
+          {p.ratingCount > 0 ? <Stars value={p.rating} count={p.ratingCount} size={12} /> : <span />}
           {p.variants.length > 1 && (
             <span className="flex items-center gap-1" aria-label={`${p.variants.length} options`}>
               {p.variants.slice(0, 3).map((x) => <span key={x.name} className="h-3 w-3 rounded-full border border-border" style={{ background: x.swatch }} />)}

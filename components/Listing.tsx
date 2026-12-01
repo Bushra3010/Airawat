@@ -128,6 +128,7 @@ export default function Listing({ items, subs }: { items: Product[]; subs: strin
         <Toggle label="Ships in 48 hours" on={state.fast} onChange={() => set({ fast: state.fast ? null : "1" })} />
         <Toggle label="On sale this week" on={state.deal} onChange={() => set({ deal: state.deal ? null : "1" })} />
       </div>
+      {priceBounds[1] > 0 && (
       <FilterGroup title="Price">
         <form
           className="flex items-end gap-2"
@@ -143,6 +144,7 @@ export default function Listing({ items, subs }: { items: Product[]; subs: strin
         </form>
         <p className="text-xs text-muted">{formatINR(priceBounds[0])} – {formatINR(priceBounds[1])}</p>
       </FilterGroup>
+      )}
       {FACETS.map((f) => (
         <FilterGroup key={f.key} title={f.label}>
           {options(f.key).map(([value, n]) => (

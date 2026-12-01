@@ -37,6 +37,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <section className="mt-14" aria-labelledby="rev-h">
         <h2 id="rev-h" className="mb-6 font-display text-2xl">What owners say</h2>
         <div className="grid gap-8 md:grid-cols-[280px_1fr]">
+          {p.ratingCount === 0 && !reviews.length ? (
+          <div className="rounded-lg border border-border bg-surface p-6">
+            <p className="font-display text-xl">No reviews yet</p>
+            <p className="mt-2 text-sm text-muted">Bought this piece? We&apos;d love to hear how it&apos;s holding up.</p>
+          </div>
+          ) : (
           <div className="rounded-lg border border-border bg-surface p-6">
             <p className="font-display text-5xl">{p.rating}</p>
             <Stars value={p.rating} />
@@ -51,6 +57,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               ))}
             </ul>
           </div>
+          )}
           <ul className="grid gap-4 sm:grid-cols-2">
             {reviews.map((r) => (
               <li key={r.author} className="rounded-lg border border-border bg-surface p-5">
