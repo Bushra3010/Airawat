@@ -57,6 +57,14 @@ body {
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 
+@keyframes heroIn { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes heroFade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes heroWipe { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes heroKen { from { transform: scale(1) } to { transform: scale(1.1) } }
+@keyframes heroLine { from { transform: translateY(105%) } to { transform: none } }
+@keyframes heroPop { from { scale: 0; opacity: 0 } to { scale: 1; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .hero-anim { animation-duration: 1ms !important; animation-delay: 0ms !important } }
+@keyframes heroBar { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 @keyframes toast-in { from { transform: translate(-50%, 12px); opacity: 0 } to { transform: translate(-50%, 0); opacity: 1 } }
 .toast-in { animation: toast-in 200ms cubic-bezier(.2,.8,.2,1); }
 

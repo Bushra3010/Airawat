@@ -6,7 +6,8 @@ import { IMG, rooms } from "@/lib/content";
 import { allProductSlugs, bestSellers, getCategories, productsBySlugs } from "@/lib/db";
 import RoomCards from "@/components/RoomCards";
 import { Countdown } from "@/components/ui";
-import HeroCarousel from "@/components/HeroCarousel";
+import HomeHero from "@/components/HomeHero";
+import CategorySlider from "@/components/CategorySlider";
 import BestSellers from "@/components/BestSellers";
 
 const promises = [
@@ -41,9 +42,11 @@ export default async function Home() {
   const tabs = TABS.map((t, i) => ({ ...t, items: lists[i] }));
   // The headline discount always matches what's actually in the shop.
   const bestDiscount = Math.max(0, ...allProducts.map((p) => discount(p.price, p.mrp)));
+  const counts: Record<string, number> = {};
+  for (const p of allProducts) counts[p.category] = (counts[p.category] ?? 0) + 1;
   return (
     <>
-      <HeroCarousel />
+      <HomeHero counts={counts} />
 
       {/* Sale strip */}
       <section className="wrap mt-4">
@@ -70,25 +73,8 @@ export default async function Home() {
             const group = categories.filter((c) => c.style === key);
             if (!group.length) return null;
             return (
-              <div key={key} role="group" aria-labelledby={`cat-${key}`}>
-                <div className="mb-4 flex items-center gap-4">
-                  <h3 id={`cat-${key}`} className="text-xs font-semibold uppercase tracking-[0.2em] text-brass">{label}</h3>
-                  <span className="h-px flex-1 bg-border" aria-hidden="true" />
-                </div>
-                <ul className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-7 md:px-0">
-                  {group.map((c) => (
-                    <li key={c.slug} className="shrink-0">
-                      <Link href={`/c/${c.slug}`} className="group flex w-24 flex-col items-center gap-3 text-center md:w-auto">
-                        <span className="block aspect-square w-24 overflow-hidden rounded-full border-4 border-surface bg-surface-alt shadow-card md:w-full">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={img(c.image, 300)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-                        </span>
-                        <span className="text-sm font-medium group-hover:text-accent">{c.name}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <CategorySlider key={key} id={`cat-${key}`} label={label}
+                items={group.map((c) => ({ slug: c.slug, name: c.name, image: c.image, count: counts[c.slug] ?? 0 }))} />
             );
           })}
         </div>
