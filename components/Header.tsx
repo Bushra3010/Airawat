@@ -85,11 +85,11 @@ export default function Header({ categories }: { categories: Category[] }) {
       <div className="wrap pb-3 md:hidden"><SearchBox /></div>
 
       <nav aria-label="Categories" className="hidden border-t border-border md:block">
-        <ul className="wrap flex h-11 items-center gap-7 text-sm">
+        <ul className="wrap flex h-11 items-center gap-7 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none]">
           {categories.map((c) => (
-            <li key={c.slug}><Link href={`/c/${c.slug}`} className="py-3 text-ink/85 hover:text-accent">{c.name}</Link></li>
+            <li key={c.slug} className="shrink-0"><Link href={`/c/${c.slug}`} className="py-3 text-ink/85 hover:text-accent">{c.name}</Link></li>
           ))}
-          <li className="ml-auto"><Link href="/sale" className="font-medium text-sale">Festive Sale</Link></li>
+          <li className="ml-auto shrink-0"><Link href="/sale" className="font-medium text-sale">Festive Sale</Link></li>
         </ul>
       </nav>
 

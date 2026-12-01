@@ -53,7 +53,7 @@ export default function Listing({ items, subs }: { items: Product[]; subs: strin
   const [drawer, setDrawer] = useState(false);
   const [dense, setDense] = useState(false);
 
-  const priceBounds = useMemo(() => [Math.min(...items.map((p) => p.price)), Math.max(...items.map((p) => p.price))], [items]);
+  const priceBounds = useMemo(() => (items.length ? [Math.min(...items.map((p) => p.price)), Math.max(...items.map((p) => p.price))] : [0, 0]), [items]);
   const state = {
     sub: sp.get("sub") ?? "",
     sort: sp.get("sort") ?? "recommended",
@@ -195,6 +195,11 @@ export default function Listing({ items, subs }: { items: Product[]; subs: strin
 
           {shown.length ? (
             <ProductGrid items={shown} dense={dense} />
+          ) : !items.length ? (
+            <div className="rounded-lg border border-dashed border-border bg-surface px-6 py-16 text-center">
+              <p className="font-display text-xl">New designs arriving soon</p>
+              <p className="mt-2 text-sm text-muted">Call or WhatsApp us to see what&apos;s in the workshop right now.</p>
+            </div>
           ) : (
             <div className="rounded-lg border border-dashed border-border bg-surface px-6 py-16 text-center">
               <p className="font-display text-xl">Nothing matches all of that</p>
