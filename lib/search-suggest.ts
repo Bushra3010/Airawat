@@ -5,7 +5,7 @@ export type SearchIndex = {
   categories: { slug: string; name: string; subs: string[] }[];
   products: {
     slug: string; name: string; category: string; sub: string; material: string;
-    finish: string; colour: string; design: string; price: number; image: string;
+    finish: string; colour: string; design: string; price: number; priceOnRequest: boolean; image: string;
   }[];
 };
 

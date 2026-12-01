@@ -6,7 +6,7 @@ import { BadgePercent, Check, Hammer, Heart, Minus, Plus, ShieldCheck, Truck } f
 import { formatINR, type Product } from "@/lib/catalog";
 import { useStore, WARRANTY_PRICE } from "@/lib/store";
 import { BUSINESS } from "@/lib/business";
-import { Countdown, Price, Stars } from "@/components/ui";
+import { Countdown, Price, Stars, enquiryHref } from "@/components/ui";
 
 export default function BuyBox({ p }: { p: Product }) {
   const router = useRouter();
@@ -43,6 +43,28 @@ export default function BuyBox({ p }: { p: Product }) {
     const days = p.shipsFast ? 3 : 7;
     setPinMsg({ ok: true, text: `Usually delivered in ${days}–${days + 4} days. We'll confirm the date after you order.` });
   };
+
+  if (p.priceOnRequest) {
+    return (
+      <div>
+        <h1 className="font-display text-3xl leading-tight md:text-4xl">{p.name}</h1>
+        <p className="mt-5 font-display text-3xl font-semibold text-ink">Price on request</p>
+        <p className="mt-1 text-sm text-muted">Made to order in our Baner workshop. Message or call us for the price, wood and finish options.</p>
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <a href={enquiryHref(p)} target="_blank" rel="noopener noreferrer" className="grid h-12 place-items-center rounded-full bg-accent font-semibold text-on-accent hover:bg-accent-hover">Enquire on WhatsApp</a>
+          <a href={BUSINESS.phoneHref} className="grid h-12 place-items-center rounded-full border-2 border-accent font-semibold text-accent hover:bg-accent/5">Call {BUSINESS.phone}</a>
+        </div>
+        <button onClick={() => toggleWish(p.slug)} aria-pressed={saved} className="mt-3 flex items-center gap-2 text-sm text-muted hover:text-ink">
+          <Heart size={16} className={saved ? "fill-sale text-sale" : ""} /> {saved ? "Saved to wishlist" : "Save to wishlist"}
+        </button>
+        <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs text-muted">
+          <li className="flex flex-col items-center gap-1.5"><Hammer size={18} className="text-brass" />Free assembly</li>
+          <li className="flex flex-col items-center gap-1.5"><ShieldCheck size={18} className="text-brass" />3-year warranty</li>
+          <li className="flex flex-col items-center gap-1.5"><Truck size={18} className="text-brass" />Free delivery</li>
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div>

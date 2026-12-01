@@ -167,7 +167,7 @@ export default function SearchBox() {
                     <img src={img(p.image, 96)} alt="" className="h-10 w-12 shrink-0 rounded object-cover" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm text-ink"><Marked text={p.name} query={q} /></span>
-                      <span className="font-display text-xs font-semibold text-muted">{formatINR(p.price)}</span>
+                      <span className="font-display text-xs font-semibold text-muted">{p.priceOnRequest ? "Price on request" : formatINR(p.price)}</span>
                     </span>
                   </div>
                 );

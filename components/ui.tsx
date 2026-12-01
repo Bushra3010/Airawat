@@ -5,6 +5,11 @@ import { useEffect, useState } from "react";
 import { Heart, Star, Truck } from "lucide-react";
 import { discount, formatINR, img, type Product } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
+import { BUSINESS } from "@/lib/business";
+
+/** WhatsApp link with a prefilled enquiry about one product. */
+export const enquiryHref = (p: Product) =>
+  `${BUSINESS.whatsappHref}?text=${encodeURIComponent(`Hi! Could you share the price of the ${p.name}? ${BUSINESS.website}/p/${p.slug}`)}`;
 
 export function Stars({ value, count, size = 14 }: { value: number; count?: number; size?: number }) {
   return (
@@ -59,15 +64,21 @@ export function ProductCard({ p }: { p: Product }) {
             </span>
           )}
         </div>
-        <Price price={p.price} mrp={p.mrp} />
+        {p.priceOnRequest ? <p className="font-display text-base font-semibold text-ink">Price on request</p> : <Price price={p.price} mrp={p.mrp} />}
         <div className="mt-auto flex items-center justify-between pt-1">
           {p.shipsFast ? <span className="flex items-center gap-1 text-xs text-muted"><Truck size={14} className="text-brass" /> Ships in 48 hrs</span> : <span />}
+          {p.priceOnRequest ? (
+            <a href={enquiryHref(p)} target="_blank" rel="noopener noreferrer" className="rounded-full border border-accent px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-on-accent">
+              Enquire
+            </a>
+          ) : (
           <button
             onClick={() => addToCart({ slug: p.slug, name: p.name, image: p.images[0], variant: v.name, size: s.name, unitPrice: p.price + v.delta + s.delta, mrp: p.mrp, warranty: false })}
             className="rounded-full border border-accent px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-on-accent"
           >
             Add to cart
           </button>
+          )}
         </div>
       </div>
     </article>

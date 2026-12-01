@@ -15,6 +15,8 @@ export type Product = {
   design: string;
   price: number;
   mrp: number;
+  /** No price shown and can't be ordered online; customers enquire instead. */
+  priceOnRequest: boolean;
   rating: number;
   ratingCount: number;
   shipsFast: boolean;

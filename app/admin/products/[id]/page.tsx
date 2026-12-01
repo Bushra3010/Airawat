@@ -15,7 +15,7 @@ type Form = {
   id: string | null;
   name: string; slug: string; category_slug: string; sub: string;
   material: string; finish: string; colour: string; design: string;
-  price: number; mrp: number; ships_fast: boolean; deal: boolean; active: boolean;
+  price: number; mrp: number; price_on_request: boolean; ships_fast: boolean; deal: boolean; active: boolean;
   images: string[]; dims: string; summary: string;
   variants: Variant[]; sizes: Size[];
   pkg: { l: number; b: number; h: number; w: number };
@@ -23,7 +23,7 @@ type Form = {
 
 const blank: Form = {
   id: null, name: "", slug: "", category_slug: "", sub: "", material: "", finish: "", colour: "", design: "",
-  price: 0, mrp: 0, ships_fast: false, deal: false, active: true, images: [], dims: "", summary: "",
+  price: 0, mrp: 0, price_on_request: false, ships_fast: false, deal: false, active: true, images: [], dims: "", summary: "",
   variants: [{ group_name: "Finish", name: "Standard", swatch: "#a8743f", delta: 0 }],
   sizes: [{ name: "Standard", delta: 0 }],
   pkg: { l: 0, b: 0, h: 0, w: 0 },
@@ -56,7 +56,7 @@ export default function ProductEditor({ params }: { params: Promise<{ id: string
         setF({
           id: data.id, name: data.name, slug: data.slug, category_slug: data.category_slug, sub: data.sub,
           material: data.material, finish: data.finish, colour: data.colour, design: data.design,
-          price: rupees(data.price_paise), mrp: rupees(data.mrp_paise), ships_fast: data.ships_fast, deal: data.deal, active: data.active,
+          price: rupees(data.price_paise), mrp: rupees(data.mrp_paise), price_on_request: data.price_on_request, ships_fast: data.ships_fast, deal: data.deal, active: data.active,
           images: data.images, dims: data.dims, summary: data.summary,
           variants: [...data.product_variants].sort(byPos).map((v: { group_name: string; name: string; swatch: string; delta_paise: number }) => ({ group_name: v.group_name, name: v.name, swatch: v.swatch, delta: rupees(v.delta_paise) })),
           sizes: [...data.product_sizes].sort(byPos).map((s: { name: string; delta_paise: number }) => ({ name: s.name, delta: rupees(s.delta_paise) })),
@@ -108,11 +108,11 @@ export default function ProductEditor({ params }: { params: Promise<{ id: string
     }
     const v = (n: number) => (n > 0 ? n : null);
     const { error: boxErr } = await browserClient().from("products")
-      .update({ pkg_length_cm: v(f.pkg.l), pkg_breadth_cm: v(f.pkg.b), pkg_height_cm: v(f.pkg.h), pkg_weight_kg: v(f.pkg.w) })
+      .update({ price_on_request: f.price_on_request, pkg_length_cm: v(f.pkg.l), pkg_breadth_cm: v(f.pkg.b), pkg_height_cm: v(f.pkg.h), pkg_weight_kg: v(f.pkg.w) })
       .eq("id", data as string);
     if (boxErr) {
       setBusy(false);
-      return setMsg({ kind: "error", text: `Saved, but the shipping box size wasn't: ${friendlyError(boxErr.message)}` });
+      return setMsg({ kind: "error", text: `Saved, but price-on-request and the shipping box size weren't: ${friendlyError(boxErr.message)}` });
     }
     const refreshed = await refreshSite();
     setBusy(false);
@@ -278,6 +278,7 @@ export default function ProductEditor({ params }: { params: Promise<{ id: string
           <Card title="Visibility">
             {[
               ["active", "Show in shop", "Hidden products stay in old orders but can't be found or bought."],
+              ["price_on_request", "Price on request", "Hides the price and Add to cart; customers enquire on WhatsApp or call instead. Untick once the real price is set."],
               ["deal", "Deal of the week", "Adds the red badge and the countdown on the product page."],
               ["ships_fast", "Ships in 48 hours", "Shows the fast-delivery note and filter."],
             ].map(([k, label, hint]) => (

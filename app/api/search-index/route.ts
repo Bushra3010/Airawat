@@ -12,7 +12,7 @@ export async function GET() {
       .sort((a, b) => b.ratingCount - a.ratingCount)
       .map((p) => ({
         slug: p.slug, name: p.name, category: p.category, sub: p.sub, material: p.material,
-        finish: p.finish, colour: p.colour, design: p.design, price: p.price, image: p.images[0],
+        finish: p.finish, colour: p.colour, design: p.design, price: p.price, priceOnRequest: p.priceOnRequest, image: p.images[0],
       })),
   };
   return Response.json(index);

@@ -53,7 +53,10 @@ export default function Listing({ items, subs }: { items: Product[]; subs: strin
   const [drawer, setDrawer] = useState(false);
   const [dense, setDense] = useState(false);
 
-  const priceBounds = useMemo(() => (items.length ? [Math.min(...items.map((p) => p.price)), Math.max(...items.map((p) => p.price))] : [0, 0]), [items]);
+  const priceBounds = useMemo(() => {
+    const prices = items.filter((p) => !p.priceOnRequest).map((p) => p.price);
+    return prices.length ? [Math.min(...prices), Math.max(...prices)] : [0, 0];
+  }, [items]);
   const state = {
     sub: sp.get("sub") ?? "",
     sort: sp.get("sort") ?? "recommended",
@@ -98,14 +101,14 @@ export default function Listing({ items, subs }: { items: Product[]; subs: strin
       (!state.sub || p.sub === state.sub) &&
       (!state.fast || p.shipsFast) &&
       (!state.deal || p.deal) &&
-      p.price >= state.min && p.price <= state.max &&
+      (p.priceOnRequest || (p.price >= state.min && p.price <= state.max)) &&
       (!state.material.length || state.material.includes(p.material)) &&
       (!state.finish.length || state.finish.includes(p.finish)) &&
       (!state.colour.length || state.colour.includes(p.colour)),
     );
     const by: Record<string, (a: Product, b: Product) => number> = {
-      "price-asc": (a, b) => a.price - b.price,
-      "price-desc": (a, b) => b.price - a.price,
+      "price-asc": (a, b) => Number(a.priceOnRequest) - Number(b.priceOnRequest) || a.price - b.price,
+      "price-desc": (a, b) => Number(a.priceOnRequest) - Number(b.priceOnRequest) || b.price - a.price,
       rating: (a, b) => b.rating - a.rating,
       discount: (a, b) => discount(b.price, b.mrp) - discount(a.price, a.mrp),
     };

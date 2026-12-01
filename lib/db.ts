@@ -6,7 +6,7 @@ type VariantRow = { group_name: string; name: string; swatch: string; delta_pais
 type SizeRow = { name: string; delta_paise: number; position: number };
 type ProductRow = {
   slug: string; category_slug: string; name: string; sub: string; material: string; finish: string; colour: string;
-  design: string; price_paise: number; mrp_paise: number; rating: number; rating_count: number; ships_fast: boolean;
+  design: string; price_paise: number; price_on_request: boolean; mrp_paise: number; rating: number; rating_count: number; ships_fast: boolean;
   deal: boolean; images: string[]; dims: string; summary: string;
   product_variants: VariantRow[]; product_sizes: SizeRow[];
 };
@@ -17,7 +17,7 @@ const byPos = (a: { position: number }, b: { position: number }) => a.position -
 function toProduct(r: ProductRow): Product {
   return {
     slug: r.slug, name: r.name, category: r.category_slug, sub: r.sub, material: r.material, finish: r.finish,
-    colour: r.colour, design: r.design, price: r.price_paise / 100, mrp: r.mrp_paise / 100, rating: Number(r.rating),
+    colour: r.colour, design: r.design, price: r.price_paise / 100, mrp: r.mrp_paise / 100, priceOnRequest: r.price_on_request, rating: Number(r.rating),
     ratingCount: r.rating_count, shipsFast: r.ships_fast, deal: r.deal, images: r.images, dims: r.dims, summary: r.summary,
     variants: [...r.product_variants].sort(byPos).map((v) => ({ group: v.group_name, name: v.name, swatch: v.swatch, delta: v.delta_paise / 100 })),
     sizes: [...r.product_sizes].sort(byPos).map((s) => ({ name: s.name, delta: s.delta_paise / 100 })),

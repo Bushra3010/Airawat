@@ -47,7 +47,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           <thead className="text-muted"><tr><th className="py-2 font-medium">Design</th><th className="py-2 text-right font-medium">Price</th></tr></thead>
           <tbody className="divide-y divide-border">
             {items.map((p) => (
-              <tr key={p.slug}><td className="py-2.5">{p.name}</td><td className="py-2.5 text-right tabular-nums">{formatINR(p.price)}</td></tr>
+              <tr key={p.slug}><td className="py-2.5">{p.name}</td><td className="py-2.5 text-right tabular-nums">{p.priceOnRequest ? "On request" : formatINR(p.price)}</td></tr>
             ))}
           </tbody>
         </table>
