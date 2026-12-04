@@ -8,6 +8,7 @@ import RoomCards from "@/components/RoomCards";
 import { Countdown } from "@/components/ui";
 import HomeHero from "@/components/HomeHero";
 import CategorySlider from "@/components/CategorySlider";
+import WorkshopVideos from "@/components/WorkshopVideos";
 import BestSellers from "@/components/BestSellers";
 
 const promises = [
@@ -94,6 +95,9 @@ export default async function Home() {
           ))}
         </ul>
       </section>
+
+      {/* Workshop videos */}
+      <WorkshopVideos />
 
       {/* Rooms */}
       <section className="wrap mt-16" aria-labelledby="room-h">
