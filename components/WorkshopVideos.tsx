@@ -8,9 +8,9 @@ import { ArrowRight, Pause, Play, Volume2, VolumeX } from "lucide-react";
 // on screen (to save data), each can be paused or switched to sound, and only one plays with sound.
 
 const CLIPS = [
-  { src: "/workshop/cutting.mp4", poster: "/workshop/cutting.jpg", title: "Cut to size", text: "Seasoned planks are cut and planed by hand." },
-  { src: "/workshop/timber.mp4", poster: "/workshop/timber.jpg", title: "Stacked to settle", text: "Timber waits until it's ready to be worked." },
-  { src: "/workshop/frames.mp4", poster: "/workshop/frames.jpg", title: "Frames take shape", text: "Joints are fitted before any finish goes on." },
+  { src: "/api/media/cutting", poster: "/workshop/cutting.jpg", title: "Cut to size", text: "Seasoned planks are cut and planed by hand." },
+  { src: "/api/media/timber", poster: "/workshop/timber.jpg", title: "Stacked to settle", text: "Timber waits until it's ready to be worked." },
+  { src: "/api/media/frames", poster: "/workshop/frames.jpg", title: "Frames take shape", text: "Joints are fitted before any finish goes on." },
 ];
 
 function Clip({ clip, i, soundOn, onSound }: { clip: (typeof CLIPS)[number]; i: number; soundOn: boolean; onSound: (on: boolean) => void }) {
