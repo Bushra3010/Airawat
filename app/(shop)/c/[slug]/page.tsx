@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { formatINR } from "@/lib/catalog";
 import { getCategories, getCategory, productsIn } from "@/lib/db";
 import { Breadcrumb } from "@/components/ui";
 import CategoryHero from "@/components/CategoryHero";
@@ -37,18 +36,6 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <Suspense>
         <Listing items={items} subs={c.subs} />
       </Suspense>
-
-      <section className="mt-16 rounded-lg border border-border bg-surface p-6" aria-labelledby="pl-h">
-        <h2 id="pl-h" className="mb-4 font-display text-xl">{c.name} price list</h2>
-        <table className="w-full text-left text-sm">
-          <thead className="text-muted"><tr><th className="py-2 font-medium">Design</th><th className="py-2 text-right font-medium">Price</th></tr></thead>
-          <tbody className="divide-y divide-border">
-            {items.map((p) => (
-              <tr key={p.slug}><td className="py-2.5">{p.name}</td><td className="py-2.5 text-right tabular-nums">{p.priceOnRequest ? "On request" : formatINR(p.price)}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
     </div>
   );
 }

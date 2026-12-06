@@ -3,6 +3,7 @@ import { Globe, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Category } from "@/lib/catalog";
 import { BUSINESS } from "@/lib/business";
 import SocialLinks from "@/components/Social";
+import { LANDING_PAGES } from "@/lib/landing";
 
 const help = [["Track your order", "/track"], ["Returns & refunds", "/help"], ["Care guides", "/help"], ["Our showroom", "/stores"], ["About us", "/about"], ["Bulk & trade", "/trade"], ["Privacy policy", "/privacy"], ["Terms of use", "/terms"]];
 
@@ -46,6 +47,19 @@ export default function Footer({ categories }: { categories: Category[] }) {
           </ul>
         </address>
       </div>
+      <nav aria-label="Popular searches" className="border-t border-white/10">
+        <div className="wrap py-6">
+          <p className="mb-3 text-sm font-semibold text-white">Popular searches</p>
+          <ul className="flex flex-wrap gap-x-1 text-xs leading-6 text-white/60">
+            {LANDING_PAGES.map((p, i) => (
+              <li key={p.slug}>
+                <Link href={`/${p.slug}`} className="hover:text-white">{p.keyword}</Link>
+                {i < LANDING_PAGES.length - 1 && <span aria-hidden="true" className="px-1.5 text-white/30">·</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
       <div className="border-t border-white/10">
         <div className="wrap flex flex-col gap-2 py-5 text-xs text-white/60 md:flex-row md:justify-between">
           <p>© {new Date().getFullYear()} {BUSINESS.name}, Baner, Pune. All rights reserved.</p>

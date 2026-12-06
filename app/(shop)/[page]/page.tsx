@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "@/components/AppLink";
 import { notFound } from "next/navigation";
 import { BUSINESS } from "@/lib/business";
+import { LANDING_PAGES, landingPage } from "@/lib/landing";
+import LandingView from "@/components/LandingView";
 
 // Short info pages linked from the header and footer.
 const pages: Record<string, { title: string; body: React.ReactNode }> = {
@@ -26,16 +28,30 @@ const pages: Record<string, { title: string; body: React.ReactNode }> = {
 // Rendered on first visit (unknown names fall through to notFound below), so deploys need no pre-filled page cache.
 export const dynamicParams = true;
 export function generateStaticParams() {
-  return Object.keys(pages).map((page) => ({ page }));
+  return [...Object.keys(pages), ...LANDING_PAGES.map((p) => p.slug)].map((page) => ({ page }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ page: string }> }): Promise<Metadata> {
-  const p = pages[(await params).page];
+  const slug = (await params).page;
+  const land = landingPage(slug);
+  if (land) {
+    const description = land.intro.length > 160 ? `${land.intro.slice(0, 157).replace(/\s+\S*$/, "")}…` : land.intro;
+    return {
+      title: land.keyword, // the root layout appends " | Airawat Handicraft"
+      description,
+      alternates: { canonical: `/${land.slug}` },
+      openGraph: { title: `${land.keyword} | ${BUSINESS.name}`, description, url: `${BUSINESS.website}/${land.slug}`, type: "website" },
+    };
+  }
+  const p = pages[slug];
   return p ? { title: p.title } : {};
 }
 
 export default async function InfoPage({ params }: { params: Promise<{ page: string }> }) {
-  const p = pages[(await params).page];
+  const slug = (await params).page;
+  const land = landingPage(slug);
+  if (land) return <LandingView page={land} />;
+  const p = pages[slug];
   if (!p) notFound();
   return (
     <div className="wrap max-w-2xl py-20 text-center">
