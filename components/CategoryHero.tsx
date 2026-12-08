@@ -37,7 +37,7 @@ export default function CategoryHero({ name, blurb, count, picks }: { name: stri
   const current = picks[front];
 
   return (
-    <section className="relative mb-8 overflow-hidden rounded-lg bg-accent text-on-accent">
+    <section className="relative isolate mb-8 overflow-hidden rounded-lg bg-accent text-on-accent">
       {/* soft light and a brass ring behind the deck */}
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full bg-white/[0.06] blur-2xl" />
       <div aria-hidden="true" className="pointer-events-none absolute right-[8%] top-1/2 hidden h-80 w-80 -translate-y-1/2 rounded-full border border-[#e9d3a6]/25 md:block" />

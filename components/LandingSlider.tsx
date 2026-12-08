@@ -54,7 +54,7 @@ export default function LandingSlider({ slides, label }: { slides: Slide[]; labe
   const arrow = "absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-card transition hover:text-accent md:grid";
 
   return (
-    <section aria-roledescription="carousel" aria-label={label} className="relative overflow-hidden rounded-lg bg-accent py-6 md:py-8">
+    <section aria-roledescription="carousel" aria-label={label} className="relative isolate overflow-hidden rounded-lg bg-accent py-6 md:py-8">
       <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-white/[0.06] blur-2xl" />
       <ul
         ref={track}

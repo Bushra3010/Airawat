@@ -121,7 +121,7 @@ export default function HomeHero({ counts }: { counts: Record<string, number> })
 
   return (
     <section
-      className="wrap mt-4"
+      className="wrap isolate mt-4"
       aria-roledescription="carousel"
       aria-label="Shop the room"
       onKeyUp={(e) => { if (e.key === "Tab") setFocused(true); }}
