@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CheckCircle2, MapPin, Phone } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
 import { browserClient } from "@/lib/supabase-browser";
+import { track } from "@/lib/analytics";
 
 const field = "mt-1 h-11 w-full rounded-md border border-border-input bg-surface px-3 text-sm text-ink";
 
@@ -33,6 +34,7 @@ export default function EnquiryForm({ interest, page }: { interest: string; page
       const ours = /^(Please enter your name|Enter a valid|We already have your enquiry)/.test(error.message);
       return setError(ours ? error.message : `Couldn't send right now. Please call ${BUSINESS.phone} or message us on WhatsApp.`);
     }
+    track("generate_lead", { form: "enquiry", page, interest: f.interest });
     setSent(true);
   };
 

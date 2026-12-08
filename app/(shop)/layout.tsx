@@ -4,6 +4,7 @@ import { Toast } from "@/components/ui";
 import WhatsAppSticky from "@/components/WhatsAppSticky";
 import SignupOffer from "@/components/SignupOffer";
 import { getCategories } from "@/lib/db";
+import Analytics from "@/components/Analytics";
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const categories = await getCategories();
@@ -16,6 +17,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <Toast />
       <WhatsAppSticky />
       <SignupOffer />
+      <Analytics />
     </>
   );
 }

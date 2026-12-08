@@ -10,6 +10,8 @@ const redHat = Red_Hat_Display({ subsets: ["latin"], variable: "--font-red-hat" 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope" });
 
 export const metadata: Metadata = {
+  // Turns relative canonical/OG links into full https://airawathandicraft.com/… addresses.
+  metadataBase: new URL("https://airawathandicraft.com"),
   title: { default: "Airawat Handicraft — Wood-Carved Furniture, Baner, Pune", template: "%s | Airawat Handicraft" },
   description: "Hand-carved sheesham, teak and rosewood furniture and handicrafts from Airawat Handicraft, Baner, Pune. Since 1999.",
 };
