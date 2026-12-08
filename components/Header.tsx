@@ -151,6 +151,7 @@ function MobileMenu({ categories, signedIn, onClose }: { categories: Category[];
               </details>
             </li>
           ))}
+          <li><Link href="/new-arrivals" onClick={onClose} className="block py-3 font-medium text-accent">New Arrivals</Link></li>
           <li><Link href="/sale" onClick={onClose} className="block py-3 font-medium text-sale">Festive Sale</Link></li>
           <li><Link href="/franchise" onClick={onClose} className="block py-3 font-medium text-brass">Become a franchise</Link></li>
         </ul>

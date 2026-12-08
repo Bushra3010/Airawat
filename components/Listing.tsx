@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ChevronDown, Grid2x2, Grid3x3, SlidersHorizontal, X } from "lucide-react";
-import { discount, formatINR, type Product } from "@/lib/catalog";
+import { discount, formatINR, img, type Product } from "@/lib/catalog";
 import { ProductGrid } from "@/components/ui";
 
 const SORTS = [
@@ -46,7 +46,8 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
   );
 }
 
-export default function Listing({ items, subs }: { items: Product[]; subs: string[] }) {
+/** chipImages: when given, the sub-category chips show as picture tiles (used on New Arrivals). */
+export default function Listing({ items, subs, chipImages }: { items: Product[]; subs: string[]; chipImages?: Record<string, string> }) {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -162,6 +163,23 @@ export default function Listing({ items, subs }: { items: Product[]; subs: strin
   return (
     <div>
       {/* Sub-category chips */}
+      {chipImages ? (
+        <div className="no-scrollbar -mx-4 mb-8 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+          {["", ...subs].map((s) => (
+            <button key={s || "all"} onClick={() => set({ sub: s || null })} aria-pressed={state.sub === s} className="group flex w-24 shrink-0 flex-col items-center gap-2 text-center">
+              <span className={`grid aspect-square w-full place-items-center overflow-hidden rounded-full border-2 bg-surface-alt transition ${state.sub === s ? "border-accent" : "border-transparent group-hover:border-border"}`}>
+                {s && chipImages[s] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={img(chipImages[s], 200)} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="font-display text-sm font-semibold text-accent">View all</span>
+                )}
+              </span>
+              <span className={`text-xs leading-tight ${state.sub === s ? "font-semibold text-accent" : "text-ink/80"}`}>{s || "View all"}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
       <div className="no-scrollbar -mx-4 mb-6 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
         {["", ...subs].map((s) => (
           <button
@@ -174,6 +192,7 @@ export default function Listing({ items, subs }: { items: Product[]; subs: strin
           </button>
         ))}
       </div>
+      )}
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
         <aside className="hidden self-start rounded-lg border border-border bg-surface p-5 lg:sticky lg:top-40 lg:block" aria-label="Filters">

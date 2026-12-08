@@ -61,7 +61,8 @@ export default function MegaMenu({ categories }: { categories: Category[] }) {
             </button>
           </li>
         ))}
-        <li className="ml-auto" onMouseEnter={hide}><Link href="/sale" className="px-3 font-medium text-sale">Festive Sale</Link></li>
+        <li className="ml-auto" onMouseEnter={hide}><Link href="/new-arrivals" className="px-3 font-medium text-accent">New Arrivals</Link></li>
+        <li onMouseEnter={hide}><Link href="/sale" className="px-3 font-medium text-sale">Festive Sale</Link></li>
       </ul>
 
       {active && (

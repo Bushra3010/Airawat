@@ -53,6 +53,12 @@ export async function allProductSlugs(): Promise<string[]> {
   return must(await supabase.from("products").select("slug")).map((r: { slug: string }) => r.slug);
 }
 
+/** The most recently added products (shown on /new-arrivals). */
+export async function newArrivals(limit = 60): Promise<Product[]> {
+  const rows = must(await supabase.from("products").select(PRODUCT).order("created_at", { ascending: false }).order("position").limit(limit));
+  return (rows as ProductRow[]).map(toProduct);
+}
+
 export async function getProduct(slug: string): Promise<Product | null> {
   const row = must(await supabase.from("products").select(PRODUCT).eq("slug", slug).maybeSingle());
   return row ? toProduct(row as ProductRow) : null;
