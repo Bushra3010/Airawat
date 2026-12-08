@@ -5,7 +5,7 @@ import { BUSINESS } from "@/lib/business";
 import SocialLinks from "@/components/Social";
 import { LANDING_PAGES } from "@/lib/landing";
 
-const help = [["Track your order", "/track"], ["Returns & refunds", "/help"], ["Care guides", "/help"], ["Our showroom", "/stores"], ["About us", "/about"], ["Bulk & trade", "/trade"], ["Privacy policy", "/privacy"], ["Terms of use", "/terms"]];
+const help = [["Track your order", "/track"], ["Returns & refunds", "/help"], ["Care guides", "/help"], ["Our showroom", "/stores"], ["About us", "/about"], ["Bulk & trade", "/trade"], ["Become a franchise", "/franchise"], ["Privacy policy", "/privacy"], ["Terms of use", "/terms"]];
 
 export default function Footer({ categories }: { categories: Category[] }) {
   return (

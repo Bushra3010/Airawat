@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Heart, Menu, MapPin, Phone, ShoppingBag, Truck, User, X } from "lucide-react";
 import SearchBox, { resetSearch } from "@/components/SearchBox";
-import type { Category } from "@/lib/catalog";
+import MegaMenu, { groupByRoom, subHref } from "@/components/MegaMenu";
+import { img, type Category } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { displayName, useAuth } from "@/lib/auth";
 import { BUSINESS } from "@/lib/business";
@@ -56,6 +57,7 @@ export default function Header({ categories }: { categories: Category[] }) {
           <div className="flex items-center gap-5">
             <a href={BUSINESS.phoneHref} className="flex items-center gap-1.5 hover:underline"><Phone size={13} /> {BUSINESS.phone}</a>
             <Link href="/stores" className="flex items-center gap-1.5 hover:underline"><MapPin size={13} /> Visit our showroom</Link>
+            <Link href="/franchise" className="font-semibold text-[#e9d3a6] hover:underline">Become a franchise</Link>
             <Link href="/track" className="hover:underline">Track order</Link>
           </div>
         </div>
@@ -84,14 +86,7 @@ export default function Header({ categories }: { categories: Category[] }) {
 
       <div className="wrap pb-3 md:hidden"><SearchBox /></div>
 
-      <nav aria-label="Categories" className="hidden border-t border-border md:block">
-        <ul className="wrap flex h-11 items-center gap-7 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none]">
-          {categories.map((c) => (
-            <li key={c.slug} className="shrink-0"><Link href={`/c/${c.slug}`} className="py-3 text-ink/85 hover:text-accent">{c.name}</Link></li>
-          ))}
-          <li className="ml-auto shrink-0"><Link href="/sale" className="font-medium text-sale">Festive Sale</Link></li>
-        </ul>
-      </nav>
+      <MegaMenu categories={categories} />
 
       {open && <MobileMenu categories={categories} signedIn={!!user} onClose={closeMenu} />}
     </header>
@@ -127,18 +122,37 @@ function MobileMenu({ categories, signedIn, onClose }: { categories: Category[];
           <Logo />
           <button onClick={onClose} aria-label="Close menu" autoFocus className="p-2"><X size={22} /></button>
         </div>
-        <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-muted">Shop</p>
+        <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-muted">Shop by room</p>
         <ul className="divide-y divide-border">
-          {categories.map((c) => (
-            <li key={c.slug}>
-              <Link href={`/c/${c.slug}`} onClick={onClose} className="flex items-center gap-3 py-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${c.image}?w=96&h=96&fit=crop`} alt="" className="h-10 w-10 rounded-full object-cover" />
-                {c.name}
-              </Link>
+          {groupByRoom(categories).map((g) => (
+            <li key={g.room}>
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between py-3 font-medium">
+                  {g.label}<span aria-hidden="true" className="text-lg text-muted transition group-open:rotate-45">+</span>
+                </summary>
+                <ul className="mb-3 space-y-3 pl-1">
+                  {g.cats.map((c) => (
+                    <li key={c.slug}>
+                      <Link href={`/c/${c.slug}`} onClick={onClose} className="flex items-center gap-3 font-medium">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={img(c.image, 96)} alt="" className="h-9 w-9 rounded-full object-cover" />
+                        {c.name}
+                      </Link>
+                      {c.subs.length > 0 && (
+                        <ul className="mt-1.5 flex flex-wrap gap-1.5 pl-12">
+                          {c.subs.map((sub) => (
+                            <li key={sub}><Link href={subHref(c, sub)} onClick={onClose} className="inline-block rounded-full border border-border px-2.5 py-1 text-xs text-muted">{sub}</Link></li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </li>
           ))}
           <li><Link href="/sale" onClick={onClose} className="block py-3 font-medium text-sale">Festive Sale</Link></li>
+          <li><Link href="/franchise" onClick={onClose} className="block py-3 font-medium text-brass">Become a franchise</Link></li>
         </ul>
         <ul className="mt-4 space-y-1 border-t border-border pt-4 text-sm">
           <li><Link href={signedIn ? "/account" : "/login"} onClick={onClose} className="flex items-center gap-3 py-2"><User size={18} className="text-brass" />{signedIn ? "Your account" : "Sign in"}</Link></li>
